@@ -1,0 +1,53 @@
+@font-face {
+  font-family: "LocalArabic";
+  src: url("/fonts/NotoNaskhArabic-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 16px;
+  font-family: "LocalArabic", Tahoma, Arial, sans-serif;
+  background: #f5f7fa; color: #1a1a1a; direction: rtl; line-height: 1.7;
+}
+.container {
+  max-width: 760px; margin: 0 auto; background: #ffffff;
+  border-radius: 14px; padding: 20px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+h1, h2 { margin-top: 0; color: #0f5132; }
+.btn {
+  display: inline-block; border: none; border-radius: 10px;
+  padding: 14px 20px; font-size: 1.15rem; font-weight: bold;
+  cursor: pointer; font-family: inherit; text-decoration: none; text-align: center;
+}
+.btn-primary { background: #0f5132; color: #fff; }
+.btn-secondary { background: #e9ecef; color: #111; }
+.btn-danger { background: #b02a37; color: #fff; }
+.btn-block { width: 100%; display: block; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+textarea, input[type="text"] {
+  width: 100%; padding: 14px; border: 2px solid #ced4da;
+  border-radius: 10px; font-size: 1.2rem; font-family: inherit;
+}
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.card {
+  border: 1px solid #dee2e6; border-radius: 10px;
+  padding: 16px; margin-bottom: 12px; background: #fcfdfd;
+}
+.meta { font-size: 0.95rem; color: #555; margin-bottom: 6px; }
+.q-text { font-size: 1.35rem; white-space: pre-wrap; word-wrap: break-word; }
+.presentation-overlay {
+  position: fixed; inset: 0; background: #0d1b2a; color: #ffffff;
+  display: none; flex-direction: column; justify-content: space-between;
+  padding: 24px; z-index: 9999;
+}
+.presentation-overlay.active { display: flex; }
+.pres-header { display: flex; justify-content: space-between; align-items: center; font-size: 1.25rem; }
+.pres-body {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: 20px; overflow-y: auto;
+}
+.pres-question {
+  font-size: clamp(1.8rem, 4.5vw, 3.4rem); line-height: 1.65;
+  white-space: pre-wrap; word-wrap: break-word;
+}
+.pres-controls { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الأسئلة — اسأل الشيخ</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1 id="headerTitle">أسئلة المحاضرة</h1>
+    <div class="meta" id="lectureMeta">بداية المحاضرة: --:-- | العدد: 0</div>
+
+    <div class="toolbar">
+      <button id="refreshBtn" class="btn btn-primary">تحديث الأسئلة</button>
+      <button id="presentBtn" class="btn btn-secondary">وضع العرض على الشيخ</button>
+      <button id="sortBtn" class="btn btn-secondary">الترتيب: الأحدث أولاً</button>
+      <a href="/settings.html" class="btn btn-secondary">الإعدادات</a>
+      <button id="clearBtn" class="btn btn-danger">بدء محاضرة جديدة - مسح القديم</button>
+    </div>
+
+    <div id="questionsList"></div>
+  </div>
+
+  <div id="presOverlay" class="presentation-overlay">
+    <div class="pres-header">
+      <span id="presCounter">السؤال 0 من 0</span>
+      <div>
+        <button id="presRefreshBtn" class="btn btn-primary">تحديث الأسئلة</button>
+        <button id="presCloseBtn" class="btn btn-danger">إغلاق العرض</button>
+      </div>
+    </div>
+    <div class="pres-body">
+      <div id="presQuestion" class="pres-question">لا توجد أسئلة بعد.</div>
+    </div>
+    <div class="pres-controls">
+      <button id="prevBtn" class="btn btn-secondary">السؤال السابق</button>
+      <button id="nextBtn" class="btn btn-primary">السؤال التالي</button>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+  <script>
+    let questionsOldestFirst = [];
+    let newestFirst = true;
+    let currentIndex = 0;
+    let csrfToken = "";
+
+    async function fetchQuestions(preserveIndex = true) {
+      const res = await fetch("/api/questions", { cache: "no-store" });
+      const data = await res.json();
+      csrfToken = data.csrfToken || "";
+      questionsOldestFirst = data.questions || [];
+
+      document.getElementById("headerTitle").textContent = "أسئلة: " + (data.sheikhName || "الشيخ");
+      document.getElementById("lectureMeta").textContent =
+        `بداية المحاضرة: ${formatTime(data.lectureStartTime)} | عدد الأسئلة: ${questionsOldestFirst.length}`;
+
+      if (!preserveIndex || currentIndex >= questionsOldestFirst.length) {
+        currentIndex = Math.max(0, Math.min(currentIndex, questionsOldestFirst.length - 1));
+      }
+      renderList();
+      renderPresentation();
+    }
+
+    function renderList() {
+      const container = document.getElementById("questionsList");
+      container.innerHTML = "";
+      if (questionsOldestFirst.length === 0) {
+        container.innerHTML = '<div class="card">لا توجد أسئلة مستلمة حتى الآن.</div>';
+        return;
+      }
+
+      const displayList = newestFirst
+        ? [...questionsOldestFirst].reverse()
+        : [...questionsOldestFirst];
+
+      displayList.forEach((q) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `<div class="meta">وقت الإرسال: ${formatTime(q.timestamp)}</div><div class="q-text">${q.text}</div>`;
+        container.appendChild(card);
+      });
+    }
+
+    function renderPresentation() {
+      const counter = document.getElementById("presCounter");
+      const qBox = document.getElementById("presQuestion");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+
+      const total = questionsOldestFirst.length;
+      if (total === 0) {
+        counter.textContent = "السؤال 0 من 0";
+        qBox.textContent = "لا توجد أسئلة بعد.";
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+      }
+
+      counter.textContent = `السؤال ${currentIndex + 1} من ${total}`;
+      qBox.innerHTML = questionsOldestFirst[currentIndex].text;
+      prevBtn.disabled = currentIndex <= 0;
+      nextBtn.disabled = currentIndex >= total - 1;
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", () => fetchQuestions(true));
+    document.getElementById("presRefreshBtn").addEventListener("click", () => fetchQuestions(true));
+
+    document.getElementById("sortBtn").addEventListener("click", (e) => {
+      newestFirst = !newestFirst;
+      e.target.textContent = newestFirst ? "الترتيب: الأحدث أولاً" : "الترتيب: الأقدم أولاً";
+      renderList();
+    });
+
+    document.getElementById("presentBtn").addEventListener("click", () => {
+      document.getElementById("presOverlay").classList.add("active");
+      renderPresentation();
+    });
+
+    document.getElementById("presCloseBtn").addEventListener("click", () => {
+      document.getElementById("presOverlay").classList.remove("active");
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderPresentation();
+      }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (currentIndex < questionsOldestFirst.length - 1) {
+        currentIndex++;
+        renderPresentation();
+      }
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", async () => {
+      const ok = confirm("هل أنت متأكد من مسح جميع الأسئلة القديمة وبدء محاضرة جديدة؟");
+      if (!ok) return;
+      await postForm("/api/clear", { csrf_token: csrfToken });
+      currentIndex = 0;
+      fetchQuestions(false);
+    });
+
+    fetchQuestions(false);
+  </script>
+</body>
+</html>

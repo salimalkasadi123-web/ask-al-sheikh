@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">اسأل الشيخ</string>
+    <string name="start_server">تشغيل الخادم</string>
+    <string name="stop_server">إيقاف الخادم</string>
+    <string name="open_questions">فتح صفحة الأسئلة</string>
+    <string name="open_settings">فتح صفحة الإعدادات</string>
+    <string name="open_print">عرض ورقة المسجد (A4)</string>
+    <string name="open_hotspot">إعدادات نقطة الاتصال (Hotspot)</string>
+    <string name="organizer_tips">تعليمات سريعة للمنظم:
+1. فعّل نقطة الاتصال (Hotspot) باسم: اسأل الشيخ — وكلمة السر: 12345678
+2. وصّل الجوال بالشاحن أثناء المحاضرة.
+3. اضغط "تشغيل الخادم" ثم افتح صفحة الأسئلة.</string>
+</resources>

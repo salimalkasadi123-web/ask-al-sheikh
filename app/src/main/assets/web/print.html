@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>ورقة المسجد — اسأل الشيخ</title>
+  <style>
+    @page { size: A4 portrait; margin: 15mm; }
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      direction: rtl; text-align: center;
+      color: #000; background: #fff; margin: 0; padding: 20px;
+    }
+    .sheet {
+      max-width: 180mm; margin: 0 auto;
+      border: 3px solid #000; border-radius: 12px; padding: 24px;
+    }
+    h1 { font-size: 46px; margin: 0 0 18px; }
+    .wifi-box {
+      border: 2px dashed #000; padding: 16px; margin: 18px 0;
+      font-size: 26px; line-height: 1.8;
+    }
+    .qr-img { width: 65mm; height: 65mm; margin: 14px auto; display: block; }
+    .url-text { font-size: 28px; font-weight: bold; direction: ltr; margin: 10px 0 18px; }
+    .cta { font-size: 28px; font-weight: bold; margin: 12px 0; }
+    .note { font-size: 22px; background: #f1f1f1; padding: 12px; border-radius: 8px; }
+    .print-btn {
+      margin-top: 20px; padding: 12px 28px; font-size: 20px;
+      background: #0f5132; color: #fff; border: none; border-radius: 8px; cursor: pointer;
+    }
+    @media print { .print-btn { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <h1>اسأل الشيخ</h1>
+    <div class="wifi-box">
+      <div><strong>1. اتصل بشبكة الواي فاي:</strong> اسأل الشيخ</div>
+      <div><strong>كلمة السر:</strong> 12345678</div>
+    </div>
+    <div class="cta">2. اتصل بالشبكة ثم صوّر هنا</div>
+    <img class="qr-img" src="/qr.png" alt="رمز QR">
+    <div id="urlText" class="url-text">http://192.168.43.1:8080</div>
+    <div class="note">
+      ملاحظة: إذا ظهرت رسالة <strong>(لا يوجد إنترنت)</strong>، اختر <strong>(البقاء متصلاً)</strong>.
+    </div>
+  </div>
+  <button class="print-btn" onclick="window.print()">طباعة الورقة (A4)</button>
+  <script>
+    fetch("/api/info", { cache: "no-store" })
+      .then(r => r.json())
+      .then(d => {
+        if (d.serverUrl) document.getElementById("urlText").textContent = d.serverUrl;
+      });
+  </script>
+</body>
+</html>

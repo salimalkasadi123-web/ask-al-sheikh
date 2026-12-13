@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>اسأل الشيخ</title>
+  <style>
+    @font-face {
+      font-family: "LocalArabic";
+      src: url("/fonts/NotoNaskhArabic-Regular.ttf") format("truetype");
+      font-display: swap;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 16px; direction: rtl;
+      font-family: "LocalArabic", Tahoma, Arial, sans-serif;
+      background: #f5f7fa; color: #111;
+    }
+    .box {
+      max-width: 640px; margin: 0 auto; background: #fff;
+      border-radius: 14px; padding: 22px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    h1 { margin: 0 0 8px; color: #0f5132; font-size: 1.9rem; text-align: center; }
+    .sub { text-align: center; color: #555; margin-bottom: 18px; font-size: 1.1rem; }
+    textarea {
+      width: 100%; min-height: 170px; padding: 14px;
+      font-size: 1.35rem; font-family: inherit;
+      border: 2px solid #adb5bd; border-radius: 12px;
+    }
+    .counter { text-align: left; color: #555; margin: 6px 0 14px; font-size: 1rem; }
+    button {
+      width: 100%; padding: 16px; border: none; border-radius: 12px;
+      background: #0f5132; color: #fff; font-size: 1.4rem; font-weight: bold;
+      font-family: inherit; cursor: pointer;
+    }
+    button:disabled { opacity: 0.55; }
+    .success { display: none; text-align: center; padding: 24px 10px; }
+    .success h2 { color: #0f5132; font-size: 2rem; margin-bottom: 18px; }
+    .err { color: #b02a37; font-size: 1.15rem; margin-bottom: 12px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1 id="pageTitle">اسأل الشيخ</h1>
+    <div id="lectureSub" class="sub"></div>
+
+    <div id="formArea">
+      <div id="errBox" class="err"></div>
+      <textarea id="qInput" maxlength="500" placeholder="اكتب سؤالك هنا بوضوح... (لا حاجة لكتابة اسمك)"></textarea>
+      <div class="counter"><span id="charCount">0</span> / 500</div>
+      <button id="sendBtn" type="button">إرسال السؤال</button>
+    </div>
+
+    <div id="successArea" class="success">
+      <h2>✓ تم استلام سؤالك</h2>
+      <button id="anotherBtn" type="button">إرسال سؤال آخر</button>
+    </div>
+  </div>
+
+  <script>
+    let csrfToken = "";
+    const qInput = document.getElementById("qInput");
+    const charCount = document.getElementById("charCount");
+    const sendBtn = document.getElementById("sendBtn");
+    const errBox = document.getElementById("errBox");
+    const formArea = document.getElementById("formArea");
+    const successArea = document.getElementById("successArea");
+
+    qInput.addEventListener("input", () => {
+      charCount.textContent = qInput.value.length;
+    });
+
+    async function loadInfo() {
+      try {
+        const res = await fetch("/api/info", { cache: "no-store" });
+        const data = await res.json();
+        csrfToken = data.csrfToken || "";
+        document.getElementById("pageTitle").textContent = "اسأل الشيخ " + (data.sheikhName || "");
+        if (data.lectureTitle) {
+          document.getElementById("lectureSub").textContent = data.lectureTitle;
+        }
+      } catch (e) {
+        errBox.textContent = "تعذر الاتصال بالخادم المحلي.";
+      }
+    }
+
+    sendBtn.addEventListener("click", async () => {
+      errBox.textContent = "";
+      const text = qInput.value.trim();
+      if (!text) {
+        errBox.textContent = "يرجى كتابة السؤال أولاً.";
+        return;
+      }
+      sendBtn.disabled = true;
+      sendBtn.textContent = "جاري الإرسال...";
+
+      try {
+        const body = new URLSearchParams({ question: text, csrf_token: csrfToken });
+        const res = await fetch("/api/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: body.toString()
+        });
+        const data = await res.json();
+        if (data.ok) {
+          qInput.value = "";
+          charCount.textContent = "0";
+          formArea.style.display = "none";
+          successArea.style.display = "block";
+        } else {
+          errBox.textContent = data.error || "حدث خطأ أثناء الإرسال.";
+        }
+      } catch (e) {
+        errBox.textContent = "تعذر الإرسال، تأكد من بقائك متصلاً بشبكة اسأل الشيخ.";
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = "إرسال السؤال";
+      }
+    });
+
+    document.getElementById("anotherBtn").addEventListener("click", () => {
+      successArea.style.display = "none";
+      formArea.style.display = "block";
+      qInput.focus();
+    });
+
+    loadInfo();
+  </script>
+</body>
+</html>

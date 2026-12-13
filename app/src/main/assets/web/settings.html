@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الإعدادات — اسأل الشيخ</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>إعدادات المحاضرة</h1>
+
+    <div class="card">
+      <div id="liveStatus" style="font-weight:bold; color:#0f5132;">الخادم يعمل — عدد الأسئلة المستلمة: 0</div>
+      <div id="elapsedTime" class="meta">مدة المحاضرة المنقضية: 0 دقيقة</div>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <label for="sheikhName"><strong>اسم الشيخ:</strong></label>
+      <input type="text" id="sheikhName" placeholder="مثال: الشيخ محمد">
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <label for="lectureTitle"><strong>عنوان المحاضرة (اختياري):</strong></label>
+      <input type="text" id="lectureTitle" placeholder="مثال: شرح كتاب التوحيد">
+    </div>
+
+    <div class="toolbar">
+      <button id="saveBtn" class="btn btn-primary">حفظ وتحديث</button>
+      <a href="/print.html" target="_blank" class="btn btn-secondary">عرض / طباعة ورقة المسجد (A4)</a>
+      <a href="/questions.html" class="btn btn-secondary">العودة للأسئلة</a>
+    </div>
+
+    <div id="saveMsg" style="color:#0f5132; font-weight:bold;"></div>
+  </div>
+
+  <script src="/app.js"></script>
+  <script>
+    let csrfToken = "";
+    let startTime = Date.now();
+
+    async function loadSettings() {
+      const res = await fetch("/api/info", { cache: "no-store" });
+      const data = await res.json();
+      csrfToken = data.csrfToken || "";
+      startTime = data.lectureStartTime || Date.now();
+
+      document.getElementById("sheikhName").value = data.sheikhName || "";
+      document.getElementById("lectureTitle").value = data.lectureTitle || "";
+      document.getElementById("liveStatus").textContent =
+        `الخادم يعمل — عدد الأسئلة المستلمة: ${data.questionCount || 0}`;
+      document.getElementById("elapsedTime").textContent =
+        `مدة المحاضرة المنقضية: ${formatElapsed(startTime)}`;
+    }
+
+    document.getElementById("saveBtn").addEventListener("click", async () => {
+      const sheikhName = document.getElementById("sheikhName").value.trim();
+      const lectureTitle = document.getElementById("lectureTitle").value.trim();
+      const res = await postForm("/api/settings", {
+        sheikhName,
+        lectureTitle,
+        csrf_token: csrfToken
+      });
+      if (res.ok) {
+        document.getElementById("saveMsg").textContent = "✓ تم حفظ الإعدادات وتحديث صفحة المصلي فوراً.";
+      }
+    });
+
+    loadSettings();
+  </script>
+</body>
+</html>
