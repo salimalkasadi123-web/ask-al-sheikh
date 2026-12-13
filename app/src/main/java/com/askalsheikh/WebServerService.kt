@@ -92,7 +92,7 @@ class WebServerService : Service() {
                 '<' -> sb.append("&lt;")
                 '>' -> sb.append("&gt;")
                 '"' -> sb.append("&quot;")
-                ''' -> sb.append("&#39;")
+                '\'' -> sb.append("&#39;")
                 else -> sb.append(ch)
             }
         }
